@@ -2,8 +2,9 @@
  * Public API Surface of @senzing/sdk-angular
  */
 
-// Provider
+// Providers
 export { provideSzSdk, SZ_TRPC_CLIENT, SZ_SDK_CONFIG } from './lib/provider';
+export { provideSzSdkElectron } from './lib/provider-electron';
 
 // Services
 export { SzEngineService } from './lib/engine.service';

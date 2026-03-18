@@ -1,59 +1,169 @@
-# SzSdkAngular
+# sz-sdk-angular
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.10.
+Angular library and demo app for Senzing entity resolution.
 
-## Development server
+Provides injectable Angular services that wrap the Senzing SDK, with two interchangeable transport backends:
 
-To start a local development server, run:
+- **tRPC over HTTP** — for web apps talking to a remote Senzing server
+- **Electron IPC** — for native desktop apps with Senzing running locally
+
+The same Angular components work in both modes with a one-line provider swap.
+
+## Packages
+
+### `@senzing/sdk-angular` (library)
+
+Located in `projects/sz-sdk/`. Provides:
+
+| Export | Description |
+| --- | --- |
+| `SzEngineService` | Entity resolution: search, add/delete records, why/how analysis, pathfinding, network, export |
+| `SzConfigManagerService` | Configuration management: create, register, activate configs |
+| `SzDiagnosticService` | System diagnostics: repository info, performance benchmarks |
+| `SzProductService` | Product info: version, license |
+| `SzEnvironmentService` | Lifecycle: active config ID, reinitialize, destroy status |
+| `provideSzSdk()` | Provider for tRPC/HTTP mode |
+| `provideSzSdkElectron()` | Provider for Electron IPC mode |
+
+All input/output types are inferred from the tRPC router — zero manual type definitions. Services return `Observable`s for native Angular reactive patterns.
+
+### Demo App
+
+Located in `projects/demo/`. A working example with:
+
+- Search form with results grouped by match level (matches, possible, related, name-only)
+- Entity detail with features, record data, and relationship sections by type
+- D3 force-directed network graph visualization
+- Navigation between related entities
+
+## Prerequisites
+
+- Node.js 18+
+- Senzing runtime installed (for the server or Electron main process)
+- `@senzing/trpc` built (see [sz-napi](https://github.com/brianmacy/sz-napi))
+
+## Quick Start
+
+### tRPC Mode (Web)
+
+Start the tRPC server (from the [sz-napi](https://github.com/brianmacy/sz-napi) repo):
 
 ```bash
-ng serve
+cd /path/to/sz-napi/examples/trpc-server
+npm install
+LD_LIBRARY_PATH=/opt/senzing/er/lib npx tsx index.ts
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Then serve the Angular app:
 
 ```bash
-ng generate component component-name
+npm install
+ng serve demo
+# Open http://localhost:4200
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+### Electron Mode (Native)
+
+Build the Angular app and launch Electron:
 
 ```bash
-ng generate --help
+npm install
+npm run electron
 ```
 
-## Building
+This builds the demo, initializes a local SQLite database, loads the [Senzing truthset](https://github.com/Senzing/code-snippets-v4/tree/main/resources/data/truthset) from GitHub, and opens the app in an Electron window. No separate server needed.
 
-To build the project run:
+## Switching Between tRPC and Electron
 
-```bash
-ng build
+The transport is controlled by a single provider in `projects/demo/src/app/app.config.ts`:
+
+```typescript
+import { provideSzSdk, provideSzSdkElectron } from 'sz-sdk';
+
+// tRPC over HTTP (web deployment)
+provideSzSdk({ url: 'http://localhost:3000/trpc' })
+
+// Electron IPC (native desktop)
+provideSzSdkElectron()
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+The demo app auto-detects the environment:
 
-## Running unit tests
+```typescript
+const isElectron = typeof window !== 'undefined' && !!(window as any).senzing;
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideZoneChangeDetection({ eventCoalescing: true }),
+    provideRouter(routes),
+    isElectron
+      ? provideSzSdkElectron()
+      : provideSzSdk({ url: 'http://localhost:3000/trpc' }),
+  ],
+};
 ```
 
-## Running end-to-end tests
+All services, components, templates, and styles remain identical in both modes. The only difference is how the SDK calls reach Senzing:
 
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
+```
+tRPC mode:     Angular services -> HTTP -> tRPC server -> @senzing/sdk
+Electron mode: Angular services -> IPC  -> worker thread -> @senzing/sdk
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+## How It Works
 
-## Additional Resources
+### tRPC Mode
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+`provideSzSdk({ url })` creates a tRPC client (with superjson for bigint serialization) and provides it via the `SZ_TRPC_CLIENT` injection token. Services call `client.engine.getEntityById.query({ entityId })` which goes over HTTP to the tRPC server.
+
+### Electron Mode
+
+`provideSzSdkElectron()` creates a Proxy object that matches the tRPC client shape but delegates to `window.senzing.engine.getEntityById({ entityId })` — which is exposed by the `@senzing/electron` preload script via `contextBridge`. The IPC call goes to a worker thread in the main process that owns the `SzEnvironment`.
+
+Both modes accept the same object-shaped arguments (matching the Zod schemas from `@senzing/trpc`), so the Angular services don't need to know which transport is active.
+
+### Electron Sandbox Gotcha
+
+Electron's sandboxed preload environment restricts `require()` — it cannot resolve npm package names or use the `node:` module prefix. This means a preload script like `require("@senzing/electron/preload")` or even `require("node:path")` will fail with `module not found`.
+
+The workaround is to either:
+
+1. **Disable sandbox** on the BrowserWindow (`sandbox: false` in `webPreferences`). This allows normal Node.js `require()` in the preload. The renderer is still isolated via `contextIsolation: true`.
+
+2. **Bundle the preload** with a tool like esbuild/webpack into a single file with no `require()` calls. This is the standard production approach.
+
+The demo uses option 1 for simplicity. The preload script resolves the `@senzing/electron` preload by absolute path:
+
+```javascript
+const path = require("path");
+require(path.join(__dirname, "..", "node_modules", "@senzing", "electron", "dist", "preload", "index.js"));
+```
+
+## Project Structure
+
+```
+sz-sdk-angular/
+  projects/
+    sz-sdk/                    # @senzing/sdk-angular library
+      src/lib/
+        provider.ts            # provideSzSdk() — tRPC/HTTP provider
+        provider-electron.ts   # provideSzSdkElectron() — Electron IPC provider
+        engine.service.ts      # SzEngineService (29 methods)
+        config-manager.service.ts
+        diagnostic.service.ts
+        product.service.ts
+        environment.service.ts
+        types.ts               # Inferred types from SzRouter
+    demo/                      # Demo application
+      src/app/
+        search/                # Search form + results
+        entity-detail/         # Entity detail + relationships
+        entity-graph/          # D3 network graph
+  electron/
+    main.js                    # Electron main process
+    preload.js                 # Loads @senzing/electron preload
+```
+
+## License
+
+[Apache-2.0](LICENSE)
