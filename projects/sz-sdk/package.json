@@ -1,0 +1,16 @@
+{
+  "name": "@senzing/sdk-angular",
+  "version": "0.1.0",
+  "description": "Angular services for remote access to Senzing via @senzing/trpc",
+  "peerDependencies": {
+    "@angular/common": "^19.2.0",
+    "@angular/core": "^19.2.0"
+  },
+  "dependencies": {
+    "@senzing/trpc": "file:../../../sz-napi/packages/trpc",
+    "@trpc/client": "^11",
+    "superjson": "^2",
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": false
+}
