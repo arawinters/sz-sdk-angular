@@ -54,11 +54,7 @@ async function loadTruthset() {
     const lines = content.trim().split("\n").filter(Boolean);
     for (const line of lines) {
       const record = JSON.parse(line);
-      await sz.call("engine", "addRecord", {
-        dataSourceCode: record.DATA_SOURCE,
-        recordId: record.RECORD_ID,
-        recordDefinition: line,
-      });
+      await sz.call("engine", "addRecord", record.DATA_SOURCE, record.RECORD_ID, line);
       total++;
     }
     console.log(`  Loaded ${lines.length} records from ${file}`);
@@ -80,7 +76,6 @@ async function createWindow() {
 
   const indexPath = path.join(__dirname, "../dist/demo/browser/index.html");
   await win.loadFile(indexPath);
-  // Uncomment to debug renderer issues:
   // win.webContents.openDevTools();
 
   return win;
@@ -105,11 +100,8 @@ app.whenReady().then(async () => {
     configJson = addDataSource(configJson, { code: "CUSTOMERS" });
     configJson = addDataSource(configJson, { code: "WATCHLIST" });
     configJson = addDataSource(configJson, { code: "REFERENCE" });
-    const configId = await sz.call("configManager", "setDefaultConfig", {
-      configDefinition: configJson,
-      configComment: "Electron demo config with truthset data sources",
-    });
-    await sz.call("lifecycle", "reinitialize", { configId });
+    const configId = await sz.call("configManager", "setDefaultConfig", configJson, "Electron demo config with truthset data sources");
+    await sz.call("lifecycle", "reinitialize", configId);
     console.log("Data sources configured.");
 
     // Load truthset
