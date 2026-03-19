@@ -104,12 +104,7 @@ export class EntityGraphComponent implements OnChanges, AfterViewInit, OnDestroy
   private loadNetwork() {
     this.loading = true;
     this.error = '';
-    this.engine.findNetwork({
-      entityIds: [this.entityId],
-      maxDegrees: 2,
-      buildOutDegree: 1,
-      maxEntities: 30,
-    }).subscribe({
+    this.engine.findNetwork([this.entityId], 2, 1, 30).subscribe({
       next: (data: any) => {
         this.loading = false;
         this.buildGraph(data);

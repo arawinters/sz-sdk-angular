@@ -1,9 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, from } from 'rxjs';
 import { SZ_TRPC_CLIENT } from './provider';
-import type { SzRouterInput, SzRouterOutput } from './types';
+import type { SzRouterOutput } from './types';
 
-type In = SzRouterInput['engine'];
 type Out = SzRouterOutput['engine'];
 
 @Injectable({ providedIn: 'root' })
@@ -12,121 +11,121 @@ export class SzEngineService {
 
   // ── Record Operations ─────────────────────────────────────────
 
-  addRecord(input: In['addRecord']): Observable<Out['addRecord']> {
-    return from(this.client.engine.addRecord.mutate(input));
+  addRecord(dataSourceCode: string, recordId: string, recordDefinition: string, flags?: bigint): Observable<Out['addRecord']> {
+    return from(this.client.engine.addRecord(dataSourceCode, recordId, recordDefinition, flags));
   }
 
-  deleteRecord(input: In['deleteRecord']): Observable<Out['deleteRecord']> {
-    return from(this.client.engine.deleteRecord.mutate(input));
+  deleteRecord(dataSourceCode: string, recordId: string, flags?: bigint): Observable<Out['deleteRecord']> {
+    return from(this.client.engine.deleteRecord(dataSourceCode, recordId, flags));
   }
 
-  getRecord(input: In['getRecord']): Observable<Out['getRecord']> {
-    return from(this.client.engine.getRecord.query(input));
+  getRecord(dataSourceCode: string, recordId: string, flags?: bigint): Observable<Out['getRecord']> {
+    return from(this.client.engine.getRecord(dataSourceCode, recordId, flags));
   }
 
-  getRecordPreview(input: In['getRecordPreview']): Observable<Out['getRecordPreview']> {
-    return from(this.client.engine.getRecordPreview.query(input));
+  getRecordPreview(recordDefinition: string, flags?: bigint): Observable<Out['getRecordPreview']> {
+    return from(this.client.engine.getRecordPreview(recordDefinition, flags));
   }
 
-  reevaluateRecord(input: In['reevaluateRecord']): Observable<Out['reevaluateRecord']> {
-    return from(this.client.engine.reevaluateRecord.mutate(input));
+  reevaluateRecord(dataSourceCode: string, recordId: string, flags?: bigint): Observable<Out['reevaluateRecord']> {
+    return from(this.client.engine.reevaluateRecord(dataSourceCode, recordId, flags));
   }
 
-  reevaluateEntity(input: In['reevaluateEntity']): Observable<Out['reevaluateEntity']> {
-    return from(this.client.engine.reevaluateEntity.mutate(input));
+  reevaluateEntity(entityId: number, flags?: bigint): Observable<Out['reevaluateEntity']> {
+    return from(this.client.engine.reevaluateEntity(entityId, flags));
   }
 
   // ── Entity Retrieval ──────────────────────────────────────────
 
-  getEntityById(input: In['getEntityById']): Observable<Out['getEntityById']> {
-    return from(this.client.engine.getEntityById.query(input));
+  getEntityById(entityId: number, flags?: bigint): Observable<Out['getEntityById']> {
+    return from(this.client.engine.getEntityById(entityId, flags));
   }
 
-  getEntityByRecord(input: In['getEntityByRecord']): Observable<Out['getEntityByRecord']> {
-    return from(this.client.engine.getEntityByRecord.query(input));
+  getEntityByRecord(dataSourceCode: string, recordId: string, flags?: bigint): Observable<Out['getEntityByRecord']> {
+    return from(this.client.engine.getEntityByRecord(dataSourceCode, recordId, flags));
   }
 
-  searchByAttributes(input: In['searchByAttributes']): Observable<Out['searchByAttributes']> {
-    return from(this.client.engine.searchByAttributes.query(input));
+  searchByAttributes(attributes: string, searchProfile?: string | null, flags?: bigint): Observable<Out['searchByAttributes']> {
+    return from(this.client.engine.searchByAttributes(attributes, searchProfile, flags));
   }
 
   // ── Why / How Analysis ────────────────────────────────────────
 
-  whySearch(input: In['whySearch']): Observable<Out['whySearch']> {
-    return from(this.client.engine.whySearch.query(input));
+  whySearch(attributes: string, entityId: number, searchProfile?: string | null, flags?: bigint): Observable<Out['whySearch']> {
+    return from(this.client.engine.whySearch(attributes, entityId, searchProfile, flags));
   }
 
-  whyEntities(input: In['whyEntities']): Observable<Out['whyEntities']> {
-    return from(this.client.engine.whyEntities.query(input));
+  whyEntities(entityId1: number, entityId2: number, flags?: bigint): Observable<Out['whyEntities']> {
+    return from(this.client.engine.whyEntities(entityId1, entityId2, flags));
   }
 
-  whyRecords(input: In['whyRecords']): Observable<Out['whyRecords']> {
-    return from(this.client.engine.whyRecords.query(input));
+  whyRecords(dsCode1: string, recId1: string, dsCode2: string, recId2: string, flags?: bigint): Observable<Out['whyRecords']> {
+    return from(this.client.engine.whyRecords(dsCode1, recId1, dsCode2, recId2, flags));
   }
 
-  whyRecordInEntity(input: In['whyRecordInEntity']): Observable<Out['whyRecordInEntity']> {
-    return from(this.client.engine.whyRecordInEntity.query(input));
+  whyRecordInEntity(dataSourceCode: string, recordId: string, flags?: bigint): Observable<Out['whyRecordInEntity']> {
+    return from(this.client.engine.whyRecordInEntity(dataSourceCode, recordId, flags));
   }
 
-  howEntity(input: In['howEntity']): Observable<Out['howEntity']> {
-    return from(this.client.engine.howEntity.query(input));
+  howEntity(entityId: number, flags?: bigint): Observable<Out['howEntity']> {
+    return from(this.client.engine.howEntity(entityId, flags));
   }
 
-  getVirtualEntity(input: In['getVirtualEntity']): Observable<Out['getVirtualEntity']> {
-    return from(this.client.engine.getVirtualEntity.query(input));
+  getVirtualEntity(recordKeys: Array<{ dataSourceCode: string; recordId: string }>, flags?: bigint): Observable<Out['getVirtualEntity']> {
+    return from(this.client.engine.getVirtualEntity(recordKeys, flags));
   }
 
   // ── Interesting Entities ──────────────────────────────────────
 
-  findInterestingEntitiesById(input: In['findInterestingEntitiesById']): Observable<Out['findInterestingEntitiesById']> {
-    return from(this.client.engine.findInterestingEntitiesById.query(input));
+  findInterestingEntitiesById(entityId: number, flags?: bigint): Observable<Out['findInterestingEntitiesById']> {
+    return from(this.client.engine.findInterestingEntitiesById(entityId, flags));
   }
 
-  findInterestingEntitiesByRecord(input: In['findInterestingEntitiesByRecord']): Observable<Out['findInterestingEntitiesByRecord']> {
-    return from(this.client.engine.findInterestingEntitiesByRecord.query(input));
+  findInterestingEntitiesByRecord(dataSourceCode: string, recordId: string, flags?: bigint): Observable<Out['findInterestingEntitiesByRecord']> {
+    return from(this.client.engine.findInterestingEntitiesByRecord(dataSourceCode, recordId, flags));
   }
 
   // ── Pathfinding ───────────────────────────────────────────────
 
-  findPath(input: In['findPath']): Observable<Out['findPath']> {
-    return from(this.client.engine.findPath.query(input));
+  findPath(startEntityId: number, endEntityId: number, maxDegrees: number, avoidEntityIds?: number[] | null, requiredDataSources?: string[] | null, flags?: bigint): Observable<Out['findPath']> {
+    return from(this.client.engine.findPath(startEntityId, endEntityId, maxDegrees, avoidEntityIds, requiredDataSources, flags));
   }
 
-  findNetwork(input: In['findNetwork']): Observable<Out['findNetwork']> {
-    return from(this.client.engine.findNetwork.query(input));
+  findNetwork(entityIds: number[], maxDegrees: number, buildOutDegree: number, maxEntities: number, flags?: bigint): Observable<Out['findNetwork']> {
+    return from(this.client.engine.findNetwork(entityIds, maxDegrees, buildOutDegree, maxEntities, flags));
   }
 
   // ── Redo ──────────────────────────────────────────────────────
 
   getRedoRecord(): Observable<Out['getRedoRecord']> {
-    return from(this.client.engine.getRedoRecord.query());
+    return from(this.client.engine.getRedoRecord());
   }
 
   countRedoRecords(): Observable<Out['countRedoRecords']> {
-    return from(this.client.engine.countRedoRecords.query());
+    return from(this.client.engine.countRedoRecords());
   }
 
-  processRedoRecord(input: In['processRedoRecord']): Observable<Out['processRedoRecord']> {
-    return from(this.client.engine.processRedoRecord.mutate(input));
+  processRedoRecord(redoRecord: string, flags?: bigint): Observable<Out['processRedoRecord']> {
+    return from(this.client.engine.processRedoRecord(redoRecord, flags));
   }
 
   // ── Stats ─────────────────────────────────────────────────────
 
   primeEngine(): Observable<Out['primeEngine']> {
-    return from(this.client.engine.primeEngine.mutate());
+    return from(this.client.engine.primeEngine());
   }
 
   getStats(): Observable<Out['getStats']> {
-    return from(this.client.engine.getStats.query());
+    return from(this.client.engine.getStats());
   }
 
   // ── Export ────────────────────────────────────────────────────
 
-  exportJsonEntityReport(input: In['exportJsonEntityReport']): Observable<Out['exportJsonEntityReport']> {
-    return from(this.client.engine.exportJsonEntityReport.query(input));
+  exportJsonEntityReport(flags?: bigint): Observable<Out['exportJsonEntityReport']> {
+    return from(this.client.engine.exportJsonEntityReport(flags));
   }
 
-  exportCsvEntityReport(input: In['exportCsvEntityReport']): Observable<Out['exportCsvEntityReport']> {
-    return from(this.client.engine.exportCsvEntityReport.query(input));
+  exportCsvEntityReport(csvColumnList: string, flags?: bigint): Observable<Out['exportCsvEntityReport']> {
+    return from(this.client.engine.exportCsvEntityReport(csvColumnList, flags));
   }
 }

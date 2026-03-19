@@ -10,7 +10,7 @@
  *   type AddRecordInput = SzRouterInput['engine']['addRecord'];
  */
 import type { inferRouterInputs, inferRouterOutputs } from '@trpc/server';
-import type { SzRouter } from '@senzing/trpc';
+import type { SzRouter, SzTrpcClient } from '@senzing/trpc';
 
 /** All procedure input types, keyed by `router.procedure` path. */
 export type SzRouterInput = inferRouterInputs<SzRouter>;
@@ -18,8 +18,8 @@ export type SzRouterInput = inferRouterInputs<SzRouter>;
 /** All procedure output types, keyed by `router.procedure` path. */
 export type SzRouterOutput = inferRouterOutputs<SzRouter>;
 
-/** The tRPC client type wired to SzRouter. */
-export type SzTrpcClient = ReturnType<typeof import('@senzing/trpc/client').createSzClient>;
+/** Re-export the wrapped tRPC client type with native-style positional args. */
+export type { SzTrpcClient };
 
 /** Configuration for providing the Senzing tRPC connection. */
 export interface SzSdkConfig {

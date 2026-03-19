@@ -173,7 +173,7 @@ export class SearchComponent {
 
     this.searching = true;
     this.error = '';
-    this.engine.searchByAttributes({ attributes: JSON.stringify(attrs) })
+    this.engine.searchByAttributes(JSON.stringify(attrs))
       .pipe(finalize(() => this.searching = false))
       .subscribe({
         next: (data: any) => {

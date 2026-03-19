@@ -211,10 +211,8 @@ export class EntityDetailComponent implements OnInit {
         this.entityId = Number(params.get('entityId'));
         this.loading = true;
         this.error = '';
-        return this.engine.getEntityById({
-          entityId: this.entityId,
-          flags: DETAIL_FLAGS,
-        }).pipe(finalize(() => this.loading = false));
+        return this.engine.getEntityById(this.entityId, DETAIL_FLAGS)
+          .pipe(finalize(() => this.loading = false));
       }),
     ).subscribe({
       next: (data: any) => this.parseEntity(data),
@@ -288,12 +286,8 @@ export class EntityDetailComponent implements OnInit {
     this.whyLoading = true;
     const r1 = this.records[0];
     const r2 = this.records[1];
-    this.engine.whyRecords({
-      dsCode1: r1.dataSource,
-      recId1: r1.recordId,
-      dsCode2: r2.dataSource,
-      recId2: r2.recordId,
-    }).pipe(finalize(() => this.whyLoading = false))
+    this.engine.whyRecords(r1.dataSource, r1.recordId, r2.dataSource, r2.recordId)
+      .pipe(finalize(() => this.whyLoading = false))
       .subscribe({
         next: (data: any) => this.whyData = data,
         error: (err: any) => this.error = err.message ?? 'Why analysis failed',
