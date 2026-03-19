@@ -3,11 +3,11 @@
  *
  * Usage in app config:
  * ```ts
- * import { provideSzSdk } from '@senzing/sdk-angular';
+ * import { provideSzSdkTrpc } from '@senzing/sdk-angular';
  *
  * export const appConfig: ApplicationConfig = {
  *   providers: [
- *     provideSzSdk({ url: 'http://localhost:3000/trpc' }),
+ *     provideSzSdkTrpc({ url: 'http://localhost:3000/trpc' }),
  *   ],
  * };
  * ```
@@ -28,7 +28,7 @@ export const SZ_SDK_CONFIG = new InjectionToken<SzSdkConfig>('SZ_SDK_CONFIG');
  * Creates a single tRPC client instance shared across all services.
  * Call this once in your application's root providers.
  */
-export function provideSzSdk(config: SzSdkConfig): EnvironmentProviders {
+export function provideSzSdkTrpc(config: SzSdkConfig): EnvironmentProviders {
   return makeEnvironmentProviders([
     { provide: SZ_SDK_CONFIG, useValue: config },
     {

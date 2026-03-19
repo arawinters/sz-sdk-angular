@@ -10,10 +10,10 @@ export class SzProductService {
   private readonly client = inject(SZ_TRPC_CLIENT);
 
   getVersion(): Observable<Out['getVersion']> {
-    return from(this.client.product.getVersion.query());
+    return from(this.client.product.getVersion());
   }
 
   getLicense(): Observable<Out['getLicense']> {
-    return from(this.client.product.getLicense.query());
+    return from(this.client.product.getLicense());
   }
 }

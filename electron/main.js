@@ -8,7 +8,7 @@ const { app, BrowserWindow } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
 const { execSync } = require("node:child_process");
-const { SzElectronMain } = require("@senzing/electron");
+const { SzElectronEnvironment } = require("@senzing/electron");
 const { addDataSource } = require("@senzing/configtool");
 
 // Platform detection
@@ -38,7 +38,7 @@ const TRUTHSET_BASE_URL =
   "https://raw.githubusercontent.com/Senzing/code-snippets-v4/main/resources/data/truthset";
 const JSONL_FILES = ["customers.jsonl", "watchlist.jsonl", "reference.jsonl"];
 
-const sz = new SzElectronMain();
+const sz = new SzElectronEnvironment();
 
 async function loadTruthset() {
   let total = 0;
@@ -54,11 +54,7 @@ async function loadTruthset() {
     const lines = content.trim().split("\n").filter(Boolean);
     for (const line of lines) {
       const record = JSON.parse(line);
-      await sz.call("engine", "addRecord", {
-        dataSourceCode: record.DATA_SOURCE,
-        recordId: record.RECORD_ID,
-        recordDefinition: line,
-      });
+      await sz.engine.addRecord(record.DATA_SOURCE, record.RECORD_ID, line);
       total++;
     }
     console.log(`  Loaded ${lines.length} records from ${file}`);
@@ -80,7 +76,6 @@ async function createWindow() {
 
   const indexPath = path.join(__dirname, "../dist/demo/browser/index.html");
   await win.loadFile(indexPath);
-  // Uncomment to debug renderer issues:
   // win.webContents.openDevTools();
 
   return win;
@@ -101,15 +96,12 @@ app.whenReady().then(async () => {
     console.log("Senzing SDK initialized.");
 
     // Configure data sources
-    let configJson = await sz.call("configManager", "createConfig");
+    let configJson = await sz.configManager.createConfig();
     configJson = addDataSource(configJson, { code: "CUSTOMERS" });
     configJson = addDataSource(configJson, { code: "WATCHLIST" });
     configJson = addDataSource(configJson, { code: "REFERENCE" });
-    const configId = await sz.call("configManager", "setDefaultConfig", {
-      configDefinition: configJson,
-      configComment: "Electron demo config with truthset data sources",
-    });
-    await sz.call("lifecycle", "reinitialize", { configId });
+    const configId = await sz.configManager.setDefaultConfig(configJson, "Electron demo config with truthset data sources");
+    await sz.reinitialize(configId);
     console.log("Data sources configured.");
 
     // Load truthset

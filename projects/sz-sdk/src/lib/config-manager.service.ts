@@ -1,9 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, from } from 'rxjs';
 import { SZ_TRPC_CLIENT } from './provider';
-import type { SzRouterInput, SzRouterOutput } from './types';
+import type { SzRouterOutput } from './types';
 
-type In = SzRouterInput['configManager'];
 type Out = SzRouterOutput['configManager'];
 
 @Injectable({ providedIn: 'root' })
@@ -11,38 +10,38 @@ export class SzConfigManagerService {
   private readonly client = inject(SZ_TRPC_CLIENT);
 
   createConfig(): Observable<Out['createConfig']> {
-    return from(this.client.configManager.createConfig.query());
+    return from(this.client.configManager.createConfig());
   }
 
-  createConfigFromId(input: In['createConfigFromId']): Observable<Out['createConfigFromId']> {
-    return from(this.client.configManager.createConfigFromId.query(input));
+  createConfigFromId(configId: number): Observable<Out['createConfigFromId']> {
+    return from(this.client.configManager.createConfigFromId(configId));
   }
 
-  createConfigFromDefinition(input: In['createConfigFromDefinition']): Observable<Out['createConfigFromDefinition']> {
-    return from(this.client.configManager.createConfigFromDefinition.query(input));
+  createConfigFromDefinition(configDefinition: string): Observable<Out['createConfigFromDefinition']> {
+    return from(this.client.configManager.createConfigFromDefinition(configDefinition));
   }
 
   getConfigRegistry(): Observable<Out['getConfigRegistry']> {
-    return from(this.client.configManager.getConfigRegistry.query());
+    return from(this.client.configManager.getConfigRegistry());
   }
 
   getDefaultConfigId(): Observable<Out['getDefaultConfigId']> {
-    return from(this.client.configManager.getDefaultConfigId.query());
+    return from(this.client.configManager.getDefaultConfigId());
   }
 
-  registerConfig(input: In['registerConfig']): Observable<Out['registerConfig']> {
-    return from(this.client.configManager.registerConfig.mutate(input));
+  registerConfig(configDefinition: string, configComment?: string | null): Observable<Out['registerConfig']> {
+    return from(this.client.configManager.registerConfig(configDefinition, configComment));
   }
 
-  replaceDefaultConfigId(input: In['replaceDefaultConfigId']): Observable<Out['replaceDefaultConfigId']> {
-    return from(this.client.configManager.replaceDefaultConfigId.mutate(input));
+  replaceDefaultConfigId(currentDefaultConfigId: number, newDefaultConfigId: number): Observable<Out['replaceDefaultConfigId']> {
+    return from(this.client.configManager.replaceDefaultConfigId(currentDefaultConfigId, newDefaultConfigId));
   }
 
-  setDefaultConfig(input: In['setDefaultConfig']): Observable<Out['setDefaultConfig']> {
-    return from(this.client.configManager.setDefaultConfig.mutate(input));
+  setDefaultConfig(configDefinition: string, configComment?: string | null): Observable<Out['setDefaultConfig']> {
+    return from(this.client.configManager.setDefaultConfig(configDefinition, configComment));
   }
 
-  setDefaultConfigId(input: In['setDefaultConfigId']): Observable<Out['setDefaultConfigId']> {
-    return from(this.client.configManager.setDefaultConfigId.mutate(input));
+  setDefaultConfigId(configId: number): Observable<Out['setDefaultConfigId']> {
+    return from(this.client.configManager.setDefaultConfigId(configId));
   }
 }
