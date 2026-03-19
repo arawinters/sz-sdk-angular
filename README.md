@@ -22,7 +22,7 @@ Located in `projects/sz-sdk/`. Provides:
 | `SzDiagnosticService` | System diagnostics: repository info, performance benchmarks |
 | `SzProductService` | Product info: version, license |
 | `SzEnvironmentService` | Lifecycle: active config ID, reinitialize, destroy status |
-| `provideSzSdk()` | Provider for tRPC/HTTP mode |
+| `provideSzSdkTrpc()` | Provider for tRPC/HTTP mode |
 | `provideSzSdkElectron()` | Provider for Electron IPC mode |
 
 All input/output types are inferred from the tRPC router — zero manual type definitions. Services return `Observable`s for native Angular reactive patterns.
@@ -78,10 +78,10 @@ This builds the demo, initializes a local SQLite database, loads the [Senzing tr
 The transport is controlled by a single provider in `projects/demo/src/app/app.config.ts`:
 
 ```typescript
-import { provideSzSdk, provideSzSdkElectron } from 'sz-sdk';
+import { provideSzSdkTrpc, provideSzSdkElectron } from 'sz-sdk';
 
 // tRPC over HTTP (web deployment)
-provideSzSdk({ url: 'http://localhost:3000/trpc' })
+provideSzSdkTrpc({ url: 'http://localhost:3000/trpc' })
 
 // Electron IPC (native desktop)
 provideSzSdkElectron()
@@ -98,7 +98,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     isElectron
       ? provideSzSdkElectron()
-      : provideSzSdk({ url: 'http://localhost:3000/trpc' }),
+      : provideSzSdkTrpc({ url: 'http://localhost:3000/trpc' }),
   ],
 };
 ```
@@ -114,13 +114,13 @@ Electron mode: Angular services -> IPC  -> worker thread -> @senzing/sdk
 
 ### tRPC Mode
 
-`provideSzSdk({ url })` creates a tRPC client (with superjson for bigint serialization) and provides it via the `SZ_TRPC_CLIENT` injection token. Services call `client.engine.getEntityById.query({ entityId })` which goes over HTTP to the tRPC server.
+`provideSzSdkTrpc({ url })` creates a tRPC client (with superjson for bigint serialization) and provides it via the `SZ_TRPC_CLIENT` injection token. The client uses native-style positional args — services call `client.engine.getEntityById(entityId)` which the wrapper converts to a tRPC query over HTTP.
 
 ### Electron Mode
 
-`provideSzSdkElectron()` creates a Proxy object that matches the tRPC client shape but delegates to `window.senzing.engine.getEntityById({ entityId })` — which is exposed by the `@senzing/electron` preload script via `contextBridge`. The IPC call goes to a worker thread in the main process that owns the `SzEnvironment`.
+`provideSzSdkElectron()` creates a proxy that delegates to `window.senzing.engine.getEntityById(entityId)` — exposed by the `@senzing/electron` preload script via `contextBridge`. The IPC call goes to a worker thread in the main process that owns the `SzEnvironment`.
 
-Both modes accept the same object-shaped arguments (matching the Zod schemas from `@senzing/trpc`), so the Angular services don't need to know which transport is active.
+Both modes use the same positional-arg call signatures matching the native `@senzing/sdk`, so the Angular services don't need to know which transport is active.
 
 ### Electron Sandbox Gotcha
 
@@ -146,7 +146,7 @@ sz-sdk-angular/
   projects/
     sz-sdk/                    # @senzing/sdk-angular library
       src/lib/
-        provider.ts            # provideSzSdk() — tRPC/HTTP provider
+        provider.ts            # provideSzSdkTrpc() — tRPC/HTTP provider
         provider-electron.ts   # provideSzSdkElectron() — Electron IPC provider
         engine.service.ts      # SzEngineService (29 methods)
         config-manager.service.ts
